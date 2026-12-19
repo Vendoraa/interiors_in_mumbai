@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('node:fs');
+const crypto = require('node:crypto');
 const { URL, URLSearchParams } = require('node:url');
 
 const CONTENTFUL_API = 'https://api.contentful.com';
@@ -13,6 +14,25 @@ function createSlug(title) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
+}
+
+function createApprovalHash(draft, publicationDate, {
+  spaceId = DEFAULT_SPACE_ID,
+  environment = DEFAULT_ENVIRONMENT,
+  buildHookUrl = ''
+} = {}) {
+  const validated = validateDraft(draft, publicationDate);
+  const approvalPayload = {
+    title: validated.title,
+    slug: validated.slug,
+    description: validated.description,
+    markdown: validated.markdown,
+    publicationDate,
+    spaceId,
+    environment,
+    buildHookUrl
+  };
+  return crypto.createHash('sha256').update(JSON.stringify(approvalPayload), 'utf8').digest('hex');
 }
 
 function textNode(value, marks = []) {
@@ -198,6 +218,7 @@ async function contentfulRequest(fetchImpl, url, options, action) {
 async function publishContentfulBlog({
   draft,
   publicationDate,
+  approvedDraftSha256,
   token,
   buildHookUrl,
   spaceId = DEFAULT_SPACE_ID,
@@ -205,6 +226,14 @@ async function publishContentfulBlog({
   fetchImpl = global.fetch
 }) {
   const validated = validateDraft(draft, publicationDate);
+  const expectedApprovalHash = createApprovalHash(draft, publicationDate, {
+    spaceId,
+    environment,
+    buildHookUrl
+  });
+  if (approvedDraftSha256 !== expectedApprovalHash) {
+    throw new Error('Publishing requires explicit approval of the exact draft, publication date, and configured target.');
+  }
   if (!token) {
     throw new Error('CONTENTFUL_MANAGEMENT_ACCESS_TOKEN is not configured.');
   }
@@ -308,14 +337,32 @@ async function publishContentfulBlog({
 }
 
 async function main() {
+  if (process.argv[2] === '--hash') {
+    const requestPath = process.argv[3];
+    if (!requestPath) {
+      throw new Error('A publish request JSON path is required after --hash.');
+    }
+    const request = JSON.parse(fs.readFileSync(requestPath, 'utf8'));
+    const hash = createApprovalHash(request.draft, request.publicationDate, {
+      spaceId: process.env.CONTENTFUL_SPACE_ID || DEFAULT_SPACE_ID,
+      environment: process.env.CONTENTFUL_ENVIRONMENT || DEFAULT_ENVIRONMENT,
+      buildHookUrl: process.env.NETLIFY_BUILD_HOOK_URL || ''
+    });
+    process.stdout.write(`${hash}\n`);
+    return;
+  }
+
   const requestPath = process.argv[2];
-  if (!requestPath) {
-    throw new Error('A publish request JSON path is required.');
+  const approvalFlag = process.argv[3];
+  const approvedDraftSha256 = process.argv[4];
+  if (!requestPath || approvalFlag !== '--approved-sha256' || !/^[\da-f]{64}$/.test(approvedDraftSha256 || '')) {
+    throw new Error('Use <request.json> --approved-sha256 <hash> only after approving the exact article and production rebuild.');
   }
   const request = JSON.parse(fs.readFileSync(requestPath, 'utf8'));
   const result = await publishContentfulBlog({
     draft: request.draft,
     publicationDate: request.publicationDate,
+    approvedDraftSha256,
     token: process.env.CONTENTFUL_MANAGEMENT_ACCESS_TOKEN,
     buildHookUrl: process.env.NETLIFY_BUILD_HOOK_URL,
     spaceId: process.env.CONTENTFUL_SPACE_ID || DEFAULT_SPACE_ID,
@@ -331,4 +378,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { createSlug, markdownToRichText, publishContentfulBlog, validateDraft };
+module.exports = { createApprovalHash, createSlug, markdownToRichText, publishContentfulBlog, validateDraft };

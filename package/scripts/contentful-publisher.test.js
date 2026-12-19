@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const test = require('node:test');
 const { URL } = require('node:url');
-const { createSlug, markdownToRichText, publishContentfulBlog, validateDraft } = require('./contentful-publisher');
+const { createApprovalHash, createSlug, markdownToRichText, publishContentfulBlog, validateDraft } = require('./contentful-publisher');
 
 const draft = {
   slug: 'small-mumbai-home-design-a-practical-planning-guide',
@@ -11,6 +11,9 @@ const draft = {
   description: 'Plan a small Mumbai home with practical layout, storage and lighting choices that make everyday use easier without relying on unsupported renovation claims.',
   markdown: '## Start with the layout\n\nUse **clear zones** and [measure the room](https://example.com/guide) before choosing furniture.\n\n- Keep paths open\n- Measure large pieces first'
 };
+const publicationDate = '2026-12-19';
+const buildHookUrl = 'https://api.netlify.com/build_hooks/test-id';
+const approvalHash = createApprovalHash(draft, publicationDate, { buildHookUrl });
 
 function response(body, status = 200) {
   return {
@@ -46,12 +49,31 @@ test('rejects invalid publication dates and nested lists before making API calls
   assert.throws(() => markdownToRichText('- parent\n  - child'), /Nested Markdown lists/);
 });
 
-test('requires a Netlify build hook before making Contentful requests', async () => {
+test('requires approval of the exact draft before making Contentful requests', async () => {
   let requestCount = 0;
   await assert.rejects(
     publishContentfulBlog({
       draft,
-      publicationDate: '2026-12-19',
+      publicationDate,
+      token: 'test-token',
+      buildHookUrl,
+      fetchImpl: async () => {
+        requestCount += 1;
+        return response({});
+      }
+    }),
+    /explicit approval of the exact draft/
+  );
+  assert.equal(requestCount, 0);
+});
+
+test('requires a configured Netlify build hook after the exact draft is approved', async () => {
+  let requestCount = 0;
+  await assert.rejects(
+    publishContentfulBlog({
+      draft,
+      publicationDate,
+      approvedDraftSha256: createApprovalHash(draft, publicationDate),
       token: 'test-token',
       fetchImpl: async () => {
         requestCount += 1;
@@ -59,6 +81,25 @@ test('requires a Netlify build hook before making Contentful requests', async ()
       }
     }),
     /NETLIFY_BUILD_HOOK_URL is not configured/
+  );
+  assert.equal(requestCount, 0);
+});
+
+test('does not accept approval for a different version of the draft', async () => {
+  let requestCount = 0;
+  await assert.rejects(
+    publishContentfulBlog({
+      draft: { ...draft, description: `${draft.description} Updated.` },
+      publicationDate,
+      approvedDraftSha256: approvalHash,
+      token: 'test-token',
+      buildHookUrl,
+      fetchImpl: async () => {
+        requestCount += 1;
+        return response({});
+      }
+    }),
+    /explicit approval of the exact draft/
   );
   assert.equal(requestCount, 0);
 });
@@ -89,9 +130,10 @@ test('publishes a validated entry and triggers the Netlify build hook', async ()
 
   const result = await publishContentfulBlog({
     draft,
-    publicationDate: '2026-12-19',
+    publicationDate,
+    approvedDraftSha256: approvalHash,
     token: 'test-token',
-    buildHookUrl: 'https://api.netlify.com/build_hooks/test-id',
+    buildHookUrl,
     fetchImpl
   });
 
@@ -118,9 +160,10 @@ test('does not create or publish a duplicate title', async () => {
 
   const result = await publishContentfulBlog({
     draft,
-    publicationDate: '2026-12-19',
+    publicationDate,
+    approvedDraftSha256: approvalHash,
     token: 'test-token',
-    buildHookUrl: 'https://api.netlify.com/build_hooks/test-id',
+    buildHookUrl,
     fetchImpl
   });
 
