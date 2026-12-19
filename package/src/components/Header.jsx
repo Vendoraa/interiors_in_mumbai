@@ -70,7 +70,7 @@ const Header = () => {
                                     </div>
                                     <div className="extra-icon-box">
                                         <i className="fas fa-phone-alt"></i>
-                                        <h6 className="title">+91 998 724 1424</h6>
+                                        <h6 className="title"><a href="tel:+919987241424">+91 998 724 1424</a></h6>
                                     </div>
                                 </div>
                             </div>

@@ -88,6 +88,7 @@ function App() {
                     <Route path="interior-designers-bandra" element={<InteriorDesignersBandra />} />
                     <Route path="interior-designers-powai" element={<InteriorDesignersPowai />} />
                     <Route path="interior-designers-thane" element={<InteriorDesignersThane />} />
+                    <Route path="*" element={<Error404 />} />
                   </Route>
                 </Routes>
               </LazyLoadErrorBoundary>

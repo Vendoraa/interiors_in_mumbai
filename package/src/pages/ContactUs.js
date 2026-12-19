@@ -7,6 +7,7 @@ import ReCAPTCHA from 'react-google-recaptcha';
 import emailjs from '@emailjs/browser';
 import { COMPANY, SERVICE_AREAS, WARRANTY } from '../seo/eeat';
 import useUserInteraction from '../useUserInteraction';
+import { trackLeadFormSubmit } from '../analytics';
 
 const cards = [
   { id: '01', icon: "flaticon-telephone", title: "Text Now", detail: "+91 998 724 1424,", detail2: "+91 836 965 8010" },
@@ -69,6 +70,7 @@ const ContactUs = () => {
         process.env.REACT_APP_EMAILJS_PUBLIC_KEY
       );
 
+      trackLeadFormSubmit();
       setFormStatus('✅ Thank you for getting in touch! We will respond shortly.');
       setFormSubmitted(true);
 
@@ -118,7 +120,16 @@ const ContactUs = () => {
                       </div>
                       <div className="icon-content">
                         <h4 className="tilte m-b10">{i.title}</h4>
-                        <p className="m-b0">{i.detail}<br />{i.detail2}</p>
+                        <p className="m-b0">
+                          {i.title === 'Text Now' ? (
+                            <>
+                              <a href="tel:+919987241424">+91 998 724 1424</a><br />
+                              <a href="tel:+918369658010">+91 836 965 8010</a>
+                            </>
+                          ) : (
+                            <>{i.detail}<br />{i.detail2}</>
+                          )}
+                        </p>
                       </div>
                     </div>
                   </div>
@@ -139,8 +150,8 @@ const ContactUs = () => {
                   </ul>
                   <h4 className="widget-title m-t30">Contact</h4>
                   <ul>
-                    <li><i className="ti-mobile m-r10 text-primary"></i> +91 998 724 1424</li>
-                    <li><i className="ti-mobile m-r10 text-primary"></i> +91 836 965 8010</li>
+                    <li><i className="ti-mobile m-r10 text-primary"></i> <a href="tel:+919987241424">+91 998 724 1424</a></li>
+                    <li><i className="ti-mobile m-r10 text-primary"></i> <a href="tel:+918369658010">+91 836 965 8010</a></li>
                     <li><i className="ti-email m-r10 text-primary"></i> hello@interiorsinmumbai.com</li>
                     <li><i className="ti-location-pin m-r10 text-primary"></i> {COMPANY.address}</li>
                   </ul>

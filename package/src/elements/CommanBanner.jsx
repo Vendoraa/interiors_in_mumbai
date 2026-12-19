@@ -9,7 +9,7 @@ const CommanBanner = (props) => {
         <div className="slidearea bannerside">
             <div className="side-contact-info">
                 <ul>
-                    <li><i className="fas fa-phone-alt"></i> +91 998 724 1424</li>
+                    <li><i className="fas fa-phone-alt"></i> <a href="tel:+919987241424">+91 998 724 1424</a></li>
                     <li><i className="fas fa-envelope"></i> hello@interiorsinmumbai.com</li>
                 </ul>
             </div>

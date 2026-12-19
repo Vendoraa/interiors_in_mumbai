@@ -2,12 +2,12 @@
 name: contentful-blog
 version: 1.0.0
 description: |
-  Transform any research material into SEO+GEO-optimized blog posts for Contentful.
+  Turn verified research and approved business context into useful, original blog drafts for Contentful.
   Takes any input (URL, article text, notes, video transcript, competitor post,
-  topic idea) and rewrites it as natural human-sounding content, then fills in
+  topic idea) and develops it into original content, then fills in
   all fields for the Contentful Blog Post content type: title, description (excerpt),
   date, featured image alt text, and full article content formatted for Contentful's
-  Rich Text editor. Output is ready to copy-paste into Contentful.
+  Rich Text editor. This project authorizes autonomous publication after quality checks pass.
   Use when asked to "write a post", "rewrite this", "create blog post", or any content creation task.
 allowed-tools:
   - Bash
@@ -19,12 +19,12 @@ allowed-tools:
   - Grep
 ---
 
-# /contentful-blog — Contentful Post Creator
+# /contentful-blog — Contentful Post Draft
 
-Takes any material and produces a complete, ready-to-publish Contentful blog post.
-Human-written tone. SEO+GEO optimized. All Contentful fields filled.
+Uses verified research and approved business facts to produce a complete Contentful
+blog entry. This project authorizes autonomous publishing after quality checks pass.
 
-**The user sends raw material. You deliver a finished post.**
+**The user provides a topic, source material, or notes. Return a factual, original draft.**
 
 ---
 
@@ -38,98 +38,38 @@ The user will send one or more of:
 - A video transcript
 - A mix of the above
 
-If a URL is provided, fetch it with WebFetch to get the full content.
-If it's a topic idea, do a quick WebSearch for 2-3 authoritative sources first.
+If a URL is provided, use it as research and verify material claims with primary or authoritative sources.
+If it's a topic idea, research 2-3 authoritative sources first. Do not copy or closely paraphrase a source article.
 
 Write a brief analysis (2-3 sentences):
 ```
 Input type: [URL / text / topic / competitor]
 Core topic: [what this is about]
 Target audience: [who this is written for]
-Angle: [unique spin we'll take]
+Angle: [useful, supportable perspective]
 ```
 
 ---
 
-## STEP 2: Rewrite as Human Content
+## STEP 2: Write Useful, Original Content
 
-### ANTI-AI-DETECTION RULES (CRITICAL — apply to every sentence)
-
-These rules make the content undetectable by AI detectors (GPTZero, Originality.ai, etc.)
-and also make it rank better — Google rewards human-sounding, expert content.
-
-#### Rule 1: Burstiness — Break the rhythm
-AI writes sentences of similar length. Humans don't.
-
-**DO THIS:** Mix very short sentences (3-5 words) with long complex ones.
-Wrong: "This tool is useful. It helps automate tasks. You can save time with it."
-Right: "This tool saves you hours. Not because it's magic — but because it handles the boring, repetitive parts of your workflow that you've been doing manually for months, probably while telling yourself you'd automate it 'someday'."
-
-**Rule:** Every 3-4 sentences, drop one that's under 6 words. Hard stop.
-
-#### Rule 2: Perplexity — Unpredictable word choices
-AI predicts the most likely next word. Beat it by choosing words it would never pick.
-
-**DO THIS:**
-- Use real slang and jargon: "this thing rips", "ugly workaround", "falls apart fast", "pain in the ass", "nailed it"
-- Use unexpected metaphors: instead of "improves efficiency" → "cuts the fat"
-- Use idiomatic phrases: "worth its weight", "out of the box", "moves the needle"
-- AI says "rather than discussing theoretical aspects" — you say "instead of talking theory all day"
-- AI says "it is important to note" — you say "here's the thing" or just state the fact
-
-#### Rule 3: E-E-A-T — Personal experience signals
-AI has no personal experience. Google knows this. Fix it.
-
-**DO THIS:** Add first-person experience markers throughout:
-- "When I tested this last month..."
-- "I've run this workflow for 3 clients and..."
-- "The first time I tried this, it broke because..."
-- "My clients keep asking about this, so..."
-- "I wasted two hours on this before realizing..."
-- "We shipped this in a weekend — here's exactly how"
-
-At least **2-3 experience markers per 500 words**.
-
-#### Rule 4: Kill AI marker phrases — zero tolerance
-Scan every sentence. Delete these immediately:
-
-**BANNED phrases (EN):**
-- "In today's world / fast-paced world / digital landscape"
-- "It's important to note / worth noting / it bears mentioning"
-- "In conclusion / To summarize / In summary / Wrapping up"
-- "Let's dive into / delve into / explore"
-- "Comprehensive / robust / leverage / utilize / facilitate"
-- "This article will / In this post we will cover"
-- "As an AI language model"
-- "I hope this helps / I hope you found this useful"
-- Any sentence starting with "Furthermore," "Moreover," "Additionally,"
-- Any sentence starting with "It is worth"
-- Lists of exactly 5 items when 4 or 7 would work better
-
-#### Rule 5: The Sandwich Method
-Never output raw AI text. Every post gets this treatment:
-
-1. **Bottom layer (you write):** The opening hook and first paragraph — must be 100% original, sharp, personal
-2. **Middle:** The body content with all rules applied
-3. **Top layer (you write):** The H2 subheadings — rewrite them to sound punchy and specific, not generic
-4. **Final check:** Last paragraph must end with a concrete action or strong opinion, not a generic "good luck"
-
-#### Rule 6: Format unpredictably
-- Lists should have **4, 6, 7, or 9 items** — never exactly 5 (AI default)
-- Make list items **different lengths** — mix one-liners with 2-sentence explanations
-- Bold **mid-sentence** occasionally, not just at the start of bullet points
-- Use em dashes — like this — to break up thoughts
-- Drop parentheticals (like this one) where a real writer would
-- Use "→" arrows in lists occasionally instead of always bullets
+- Answer the reader's actual question with accurate, practical information.
+- Use a natural, brand-appropriate voice; vary sentence structure only when it improves clarity.
+- Treat source material as evidence, not copy to disguise. Summarize facts in your own structure and wording, and link or attribute sources where appropriate. Do not reproduce substantial copyrighted text.
+- Do not write to evade AI detectors or claim that a detector score predicts ranking.
+- Never invent first-person experience, project outcomes, client stories, credentials, prices, statistics, quotes, or product details. Ask for a real example or omit the claim.
+- Keep claims about services, locations, timelines, and materials consistent with owner-confirmed business facts.
+- Use specific numbers only when the source, date, and context can be stated.
+- Use a clear hook, useful headings, actionable detail, and a relevant next step; do not force a fixed sentence rhythm or list length.
 
 ---
 
 ### Voice & Tone
-- **First-person, direct.** Write as someone who actually uses these tools.
+- **First-person, direct.** Use the brand's first-person voice only for statements supported by owner-confirmed facts; never imply personal tool use, project experience, or direct customer experience unless verified.
 - **Practical, not theoretical.** Every section must answer "so what do I do with this?"
 - **Conversational but sharp.** Like explaining to a smart friend over coffee, not presenting a report.
 - **Contrarian where true.** Challenge common advice when there's a better way.
-- **Real numbers.** "$0.61 API cost", "3 clients", "47 minutes" — specifics build trust.
+- **Specifics only when sourced.** Identify the source and date for prices, counts, project outcomes, or other factual claims; otherwise omit them or request confirmation.
 
 ### Structure
 Every post follows this flow:
@@ -204,7 +144,7 @@ _Character count: X/160_
 ---
 
 ## FAQ (Optional — add as Rich Text at the end if relevant)
-_(Google displays these as rich snippets. AI search engines use them for answers.)_
+_(Add only when useful to readers. FAQ content in the article does not guarantee a Google rich result; use structured data only when eligible and accurately implemented.)_
 
 **Q1:**
 ```
@@ -285,7 +225,9 @@ Before presenting output, verify:
 - [ ] FAQs are phrased as real user search queries
 - [ ] Meta description is under 160 chars and includes primary keyword
 - [ ] SEO title is under 60 chars
-- [ ] Content reads like a real person wrote it, not an AI
+- [ ] Claims are sourced or confirmed; no fabricated experience, data, or quotes
+- [ ] Content is original and not written to evade AI detectors
+- [ ] Content is useful, clear, and consistent with the brand
 - [ ] Date is set correctly
 
 ---
@@ -294,7 +236,7 @@ Before presenting output, verify:
 
 ```
 ---
-Ready to publish. Fill each field in the Contentful Blog Post editor.
+When the project brief authorizes publication and the Contentful write connection is available, publish the verified article without requesting per-article approval. Otherwise, save the draft locally and name the missing access or capability.
 
 Suggested cover image prompt for generation:
 [1-2 sentence prompt for creating a relevant cover image — describe the visual concept]

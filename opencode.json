@@ -3,21 +3,58 @@
   "skills": {
     "paths": [".opencode/skills"]
   },
+  "permissions": [
+    { "action": "edit", "resource": "*", "effect": "deny" },
+    { "action": "edit", "resource": "package/src/*", "effect": "allow" },
+    { "action": "edit", "resource": "package/public/*", "effect": "allow" },
+    { "action": "edit", "resource": "*.env", "effect": "deny" },
+    { "action": "edit", "resource": "*.env.*", "effect": "deny" },
+    { "action": "shell", "resource": "*", "effect": "deny" },
+    { "action": "shell", "resource": "git status --short", "effect": "allow" },
+    { "action": "shell", "resource": "git diff --check", "effect": "allow" },
+    { "action": "shell", "resource": "npm --prefix package test *", "effect": "allow" },
+    { "action": "shell", "resource": "npm --prefix package run build", "effect": "allow" },
+    { "action": "NotFair_execute", "resource": "*", "effect": "deny" },
+    { "action": "contentful_*", "resource": "*", "effect": "deny" },
+    { "action": "netlify_*", "resource": "*", "effect": "deny" },
+    { "action": "contentful_get_initial_context", "resource": "*", "effect": "allow" },
+    { "action": "contentful_list_spaces", "resource": "*", "effect": "allow" },
+    { "action": "contentful_list_environments", "resource": "*", "effect": "allow" },
+    { "action": "contentful_list_content_types", "resource": "*", "effect": "allow" },
+    { "action": "contentful_search_entries", "resource": "*", "effect": "allow" },
+    { "action": "contentful_get_entry", "resource": "*", "effect": "allow" },
+    { "action": "contentful_get_entry_preview_url", "resource": "*", "effect": "allow" },
+    { "action": "contentful_list_content_previews", "resource": "*", "effect": "allow" },
+    { "action": "contentful_create_entry", "resource": "*", "effect": "allow" },
+    { "action": "contentful_publish_entry", "resource": "*", "effect": "allow" },
+    { "action": "netlify_netlify-project-get-projects", "resource": "*", "effect": "allow" },
+    { "action": "netlify_netlify-project-get-project", "resource": "*", "effect": "allow" },
+    { "action": "netlify_netlify-deploy-get-deploy-for-site", "resource": "*", "effect": "allow" },
+    { "action": "netlify_netlify-deploy-get-deploy", "resource": "*", "effect": "allow" }
+  ],
   "mcp": {
-    "contentful": {
-      "type": "local",
-      "command": ["npx", "-y", "@contentful/mcp-server"],
-      "env": {
-        "CONTENTFUL_MANAGEMENT_ACCESS_TOKEN": "${env:CONTENTFUL_MANAGEMENT_ACCESS_TOKEN}",
-        "SPACE_ID": "as5c0n8s85du",
-        "ENVIRONMENT_ID": "master",
-        "CONTENTFUL_HOST": "api.contentful.com"
+    "servers": {
+      "contentful": {
+        "type": "local",
+        "command": ["npx", "-y", "@contentful/mcp-server"],
+        "environment": {
+          "CONTENTFUL_MANAGEMENT_ACCESS_TOKEN": "{env:CONTENTFUL_MANAGEMENT_ACCESS_TOKEN}",
+          "SPACE_ID": "as5c0n8s85du",
+          "ENVIRONMENT_ID": "master",
+          "CONTENTFUL_HOST": "api.contentful.com"
+        }
+      },
+      "netlify": {
+        "type": "local",
+        "command": ["npx", "-y", "@netlify/mcp"],
+        "environment": {
+          "NETLIFY_AUTH_TOKEN": "{env:NETLIFY_AUTH_TOKEN}"
+        }
+      },
+      "NotFair": {
+        "type": "remote",
+        "url": "https://notfair.co/api/mcp/notfair"
       }
-    },
-    "netlify": {
-      "command": "npx",
-      "args": ["-y", "@netlify/mcp"],
-      "enabled": true
     }
   }
 }

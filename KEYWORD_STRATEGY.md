@@ -1,5 +1,7 @@
 # Keyword Strategy Implementation Guide
 
+> **Evidence notice (2026-12-19):** Treat this document as historical planning, not verified keyword research. Its search-volume, CPC, ranking, and traffic-lift estimates do not include a traceable provider export and must not be used as current facts or promises. Revalidate each topic against current Search Console/approved keyword data and the business's confirmed service area before acting. The owner confirmed `www.interiorsinmumbai.com` as canonical; generated artifacts using another domain must not override it.
+
 ## 📊 Current Status
 - ✅ Redirect chain fixed in netlify.toml
 - ✅ Sitemap URLs corrected (no double www)  

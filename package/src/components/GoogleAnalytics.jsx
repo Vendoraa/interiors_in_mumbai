@@ -1,50 +1,85 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import useUserInteraction from '../useUserInteraction';
+import * as CookieConsent from 'vanilla-cookieconsent';
+import { trackContactClick } from '../analytics';
+
+const CONSENT_CHANGE_EVENT = 'tracking-consent-change';
 
 const GoogleAnalytics = () => {
     const location = useLocation();
     const initialized = useRef(false);
-    const interacted = useUserInteraction();
+    const [analyticsConsent, setAnalyticsConsent] = useState(false);
+    const [ready, setReady] = useState(false);
 
     useEffect(() => {
-        // Only initialize once, and only after the user interacts (keeps pre-render bots and initial page load clean)
-        if (initialized.current || !interacted) return;
+        const syncConsent = () => {
+            const accepted = CookieConsent.acceptedCategory('analytics');
+            setAnalyticsConsent(accepted);
 
-        // Check if already loaded
-        if (window.gtag) {
-            initialized.current = true;
-            return;
-        }
+            if (window.gtag) {
+                window.gtag('consent', 'update', {
+                    analytics_storage: accepted ? 'granted' : 'denied',
+                });
+            }
+        };
+
+        window.addEventListener(CONSENT_CHANGE_EVENT, syncConsent);
+        syncConsent();
+
+        return () => window.removeEventListener(CONSENT_CHANGE_EVENT, syncConsent);
+    }, []);
+
+    useEffect(() => {
+        if (!analyticsConsent || initialized.current) return;
 
         const gaId = process.env.REACT_APP_GA_MEASUREMENT_ID || 'G-CW4NTXNVXX';
 
-        // Dynamic script injection to keep it out of index.html
-        const script1 = document.createElement('script');
-        script1.async = true;
-        script1.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
-        document.head.appendChild(script1);
+        if (window.gtag) {
+            window.gtag('consent', 'update', { analytics_storage: 'granted' });
+        } else {
+            const inlineScript = document.createElement('script');
+            inlineScript.innerHTML = `
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){window.dataLayer.push(arguments);}
+                window.gtag = gtag;
+                gtag('consent', 'default', { analytics_storage: 'denied' });
+                gtag('consent', 'update', { analytics_storage: 'granted' });
+                gtag('js', new Date());
+                gtag('config', '${gaId}', { send_page_view: false });
+            `;
+            document.head.appendChild(inlineScript);
 
-        const script2 = document.createElement('script');
-        script2.innerHTML = `
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', '${gaId}');
-    `;
-        document.head.appendChild(script2);
+            const externalScript = document.createElement('script');
+            externalScript.async = true;
+            externalScript.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+            document.head.appendChild(externalScript);
+        }
 
         initialized.current = true;
-    }, [interacted]);
+        setReady(true);
+    }, [analyticsConsent]);
 
     useEffect(() => {
-        // Track page views on route change
-        if (window.gtag) {
-            window.gtag('config', process.env.REACT_APP_GA_MEASUREMENT_ID || 'G-CW4NTXNVXX', {
-                page_path: location.pathname + location.search,
-            });
-        }
-    }, [location]);
+        if (!analyticsConsent || !ready || !window.gtag) return;
+
+        window.gtag('event', 'page_view', {
+            page_path: location.pathname + location.search,
+        });
+    }, [location, analyticsConsent, ready]);
+
+    useEffect(() => {
+        const handleContactClick = (event) => {
+            if (!(event.target instanceof Element)) return;
+
+            const link = event.target.closest('a[href]');
+            if (!link) return;
+
+            trackContactClick(link.getAttribute('href'));
+        };
+
+        document.addEventListener('click', handleContactClick);
+        return () => document.removeEventListener('click', handleContactClick);
+    }, []);
 
     return null;
 };

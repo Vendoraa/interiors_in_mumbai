@@ -247,7 +247,7 @@ const InteriorDesignersMiraRoad = () => {
                                             <h4 className="widget-title">Visit Our Studio</h4>
                                             <ul>
                                                 <li><i className="ti-location-pin"></i> Shop 7, Aashirwad Bldg, Mira Road East, Mumbai 401107</li>
-                                                <li><i className="ti-mobile"></i>+91 998 724 1424</li>
+                                                <li><i className="ti-mobile"></i><a href="tel:+919987241424">+91 998 724 1424</a></li>
                                                 <li><i className="ti-email"></i>hello@interiorsinmumbai.com</li>
                                             </ul>
                                         </div>

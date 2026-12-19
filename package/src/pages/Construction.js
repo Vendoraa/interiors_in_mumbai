@@ -1,10 +1,12 @@
 import React from 'react'
 import { IMAGES } from '../constants/theme'
 import { Link } from 'react-router-dom'
+import SEO from '../components/SEO'
 
 const Construction = () => {
   return (
     <>
+      <SEO title="Site maintenance" description="This website is temporarily undergoing maintenance." noindex />
       <div className="page-wraper">
         <div className="under-construct">
           <div className="inner-box">
