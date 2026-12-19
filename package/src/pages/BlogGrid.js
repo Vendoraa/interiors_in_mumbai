@@ -16,7 +16,7 @@ const BlogGrid = () => {
   useEffect(() => {
     const fetchBlogs = async () => {
       try {
-        const response = await getEntries('blogPost', { order: '-sys.createdAt' });
+        const response = await getEntries('blogPost', { order: '-fields.date' });
         if (response && response.items) {
           setBlogs(response.items);
         } else {
@@ -75,10 +75,10 @@ const BlogGrid = () => {
                 url: `${SITE_URL}${linkUrl}`,
                 item: buildArticle({
                   headline: fields.title,
-                  description: fields.excerpt || fields.content?.substring(0, 120) + '...',
+                  description: fields.description || fields.excerpt || '',
                   image: imageUrl,
-                  datePublished: sys.createdAt,
-                  dateModified: sys.updatedAt || sys.createdAt,
+                  datePublished: fields.date || sys.createdAt,
+                  dateModified: sys.updatedAt || fields.date || sys.createdAt,
                   url: `${SITE_URL}${linkUrl}`,
                 }),
               };
@@ -108,7 +108,7 @@ const BlogGrid = () => {
                       const imageUrl = fields.featuredImage?.fields?.file?.url ?
                         `https:${fields.featuredImage.fields.file.url}` :
                         IMAGES.blogGridPic1;
-                      const dateInfo = formatDate(sys.createdAt);
+                      const dateInfo = formatDate(fields.date || sys.createdAt);
 
                       // Use existing slug or create one from title
                       const slug = fields.slug || createSlug(fields.title || '');
@@ -141,7 +141,7 @@ const BlogGrid = () => {
                                 <Link to={linkUrl}>{fields.title}</Link>
                               </h3>
                               <div className="dz-post-text text">
-                                <p>{fields.excerpt || fields.content?.substring(0, 120) + "..."}</p>
+                                <p>{fields.description || fields.excerpt || ""}</p>
                               </div>
                               <div className="read-more">
                                 <Link to={linkUrl} className="btn btn-primary btn-rounded btn-sm hover-icon">

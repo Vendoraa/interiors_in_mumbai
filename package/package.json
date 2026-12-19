@@ -33,6 +33,7 @@
     "start": "react-scripts start",
     "build": "react-scripts build",
     "postbuild": "react-snap && node scripts/generate-sitemap.js",
+    "test:contentful-publisher": "node --test scripts/contentful-publisher.test.js",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "sass": "sass --watch src/assets/scss/main.scss:src/assets/css/style.css --source-map"
