@@ -5,7 +5,8 @@ description: |
   Turn verified research and approved business context into useful, original blog drafts for Contentful.
   Takes a topic, source material, or notes and develops them into a reviewed draft.
   Verify the live Contentful content type and required fields before mapping or
-  publishing an entry. This project authorizes publication after quality checks pass.
+  publishing an entry. Every Contentful write and production rebuild requires
+  explicit approval of the exact article and target.
   Use when asked to "write a post", "rewrite this", "create blog post", or any content creation task.
 allowed-tools:
   - Bash
@@ -19,8 +20,9 @@ allowed-tools:
 
 # /contentful-blog — Contentful Post Draft
 
-Uses verified research and approved business facts to produce a blog draft. Publish
-only after the live Contentful model, exact target, and required fields are verified.
+Uses verified research and approved business facts to produce a local blog draft.
+Any Contentful write or production rebuild requires explicit approval of the
+exact article, date, Contentful target, and deployment effect.
 
 This workflow adapts selected research and review practices from
 [`claude-blog` v2.4.1](https://github.com/AgriciDaniel/claude-blog/tree/c513e548d083446c50807536ca6bdf907c127ce1),
@@ -41,10 +43,12 @@ Before drafting:
 - Match the topic to a supported reader need, search intent, business service,
   and confirmed service area. Do not create a post merely to meet a publishing
   cadence.
-- Verify the live `blogPost` content type and its required fields before
-  promising a Contentful-ready entry. Front-end field references are not proof
-  of the Contentful schema. If the schema cannot be read, create a local draft
-  and label the Contentful mapping unverified.
+- Use the verified `blogPost` schema below. Re-check the live model if it
+  changes; front-end field references alone are not proof of CMS requirements.
+  The manual publisher uses the Windows user-level Management API credential
+  and requires a configured Netlify production build hook; never place either
+  credential in React variables or a committed file. The daily runner must
+  never invoke the publisher.
 
 The user will send one or more of:
 - A URL to rewrite/research
@@ -100,34 +104,44 @@ FAQ, statistic, or visual.
 
 ## STEP 3: Output — Contentful Blog Draft
 
-Use exact Contentful field names and types only after completing the Contentful
-Schema Gate. Otherwise label this a local draft, mark the field mapping
-**not CMS-validated**, and present these as provisional content values:
+Use the verified Contentful field names and types below. Manual requests and
+scheduled runs produce local drafts only; the daily runner saves a Markdown
+draft and a JSON request for later review. Before a live write, present the
+exact article and production rebuild effect and wait for an explicit yes. The
+daily runner never calls the Contentful Management API or Netlify build hook.
 
 ---
 
-## PROVISIONAL DRAFT FIELDS
+## VERIFIED CONTENTFUL FIELDS
 
-### `title` (Text)
+The live `blogPost` content type is in the `master` environment:
+
+### `title` (Symbol, optional)
 ```
 [Clear, specific, benefit-driven title. 50-65 chars. No clickbait.]
 ```
 
-### `description` (Text — short excerpt)
+### `description` (Text, optional — excerpt)
 ```
 [2-3 sentences. What the post is about + what the reader gets. 120-160 chars.]
 ```
 
-### Publication date (candidate field; include only if the schema supports it)
+### `date` (Date, required)
 ```
-[Today's date in YYYY-MM-DD format, or the date the user specifies.]
+[Set the actual publication date explicitly. Do not rely on the model's stale default.]
 ```
 
-### Featured image (candidate field; include only if the schema supports it)
+### `featuredImage` (Asset link, optional)
 ```
 UPLOAD: [Describe what kind of featured image to upload]
 ALT TEXT: [Descriptive alt text for the image. Include primary keyword naturally.]
 ```
+The current manual publisher does not upload or attach an image. Treat this as
+a separate manual asset task; do not claim an image was published.
+
+### `description_rich_text` (RichText, optional — article body)
+
+Use the Contentful Rich Text document format supported by the model's validations.
 
 ---
 
@@ -192,9 +206,14 @@ _(Add Q4, Q5 if the topic warrants it — max 5 FAQs)_
 
 ---
 
-## Full article body (candidate field and format; verify the live schema)
+## Full article body — `description_rich_text`
 
-If the live body field is verified as Contentful Rich Text, it can represent headings, marks, lists, tables, links, and embedded assets or entries. Confirm the field's type and use the project's supported conversion path; Markdown is not itself a Contentful Rich Text document.
+The verified field is Contentful Rich Text. The current manual publisher
+converts only H2/H3 headings, paragraphs, flat bullet/numbered lists, inline
+bold/italic/code, and HTTP(S) Markdown links. It rejects H1 headings, tables,
+block quotes, fenced code, images, HTML, and nested lists. Markdown is not
+itself a Contentful Rich Text document; convert it to a valid Rich Text
+document before writing through the Management API.
 
 Prepare the body in this readable draft format, then convert it only after the field type and conversion method are confirmed:
 
@@ -207,24 +226,21 @@ Rules:
 - Use **bold** for key terms and important points
 - Use bullet lists for steps, tool lists, comparisons
 - Use numbered lists for sequential steps
-- Include code blocks if the topic involves code/templates/workflows
-- Add [internal link suggestions] in brackets where relevant posts exist
+- Keep code or template examples as plain prose; fenced code blocks are not supported by the current publisher
+- Add only verified HTTP(S) Markdown links for sources or existing internal pages
 - No H1 in the content — the title field handles that
 - End with a "Next Steps" or "What to Do Now" section
 - Last paragraph: point to related content or a concrete action naturally
 
-When converting to a verified Contentful Rich Text field:
+The broader Contentful Rich Text schema supports more node types than this
+publisher's current Markdown converter. For the current publisher path:
 - Headings map to Heading nodes
 - **bold** maps to Bold marks
 - *italic* maps to Italic marks
 - `code` maps to Code marks
 - - bullet items map to Unordered List
 - 1. numbered items map to Ordered List
-- > blockquotes map to Quote nodes
-- --- maps to Horizontal Rule
-- Tables paste directly
 - Links paste as Hyperlink nodes
-- Images should be uploaded as Assets and embedded as Asset blocks
 ]
 ```
 
@@ -257,17 +273,29 @@ not ready to publish.
 
 ## Contentful Schema Gate
 
-The site code queries the `blogPost` content type and contains fallbacks for
-fields such as `title`, `excerpt`/`description`, body content, `featuredImage`,
-and optional `slug`, `keywords`, `category`, or `tags`. These are front-end
-references, not a verified list of Contentful fields or required types. Do not
-assume the CMS schema from the code or from this template.
+The live `blogPost` model was verified in Contentful on 2026-12-19:
 
-When Contentful read access is available, inspect the live content type and
-required fields, then map the draft to those exact fields and field types. If
-the model or token is unavailable, provide a Markdown draft with provisional
-title, excerpt, body, SEO suggestions, and source list, clearly marked
-**not CMS-validated**. Do not create or publish an entry with guessed fields.
+| Field ID | Type | Required | Use |
+|---|---|---:|---|
+| `title` | Symbol | No | Article title; always provide it |
+| `featuredImage` | Link to Asset | No | Optional cover image |
+| `description` | Text | No | Plain-text excerpt |
+| `date` | Date | Yes | Explicit publication date; do not rely on the stale static default |
+| `description_rich_text` | RichText | No | Article body |
+
+The Contentful Management API credential is configured as a Windows user
+environment variable and passed read-only locale, content-type, and entry
+checks. The replacement Delivery key passed an entry read and is stored in the
+ignored local `.env.development.local`; the legacy Delivery key was revoked.
+The publisher implementation is
+`package/scripts/contentful-publisher.js`; it requires a SHA-256 approval hash
+bound to the exact draft, date, and target, checks for an exact-title duplicate,
+uses the default Contentful locale, converts the supported Markdown subset to
+Rich Text, sets an explicit publication date, and triggers a Netlify rebuild.
+The scheduled runner never invokes it. The hook variable is configured, but
+production write and rebuild behavior still require verification. Never place
+the Management API token or build-hook URL in a `REACT_APP_*` variable or a
+committed file.
 
 ---
 
@@ -275,7 +303,7 @@ title, excerpt, body, SEO suggestions, and source list, clearly marked
 
 ```
 ---
-When the project brief authorizes publication and the Contentful write connection is available, publish the verified article without requesting per-article approval. Otherwise, save the draft locally and name the missing access or capability.
+Show the exact article, date, Contentful target, and production rebuild effect. Wait for the user's explicit yes before invoking the publisher for that exact content. Otherwise, save the draft locally; never treat earlier general authorization or a scheduled run as approval.
 
 Suggested cover image prompt for generation:
 [1-2 sentence prompt for creating a relevant cover image — describe the visual concept]

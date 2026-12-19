@@ -85,7 +85,7 @@ const BlogDetails = () => {
     try {
       // Always get the 3 most recent posts
       const response = await getEntries('blogPost', {
-        order: '-sys.createdAt',
+        order: '-fields.date',
         limit: 3
       });
 
@@ -237,6 +237,7 @@ const BlogDetails = () => {
 
   // Use the blog from state or from ref as a fallback
   const currentBlog = blog || blogRef.current;
+  const publicationDate = currentBlog?.fields.date || currentBlog?.sys.createdAt;
 
   // Dynamic Blog Schema
   const blogSchema = currentBlog ? {
@@ -244,7 +245,7 @@ const BlogDetails = () => {
     "@type": "BlogPosting",
     "headline": currentBlog.fields.title || "Blog Post",
     "image": currentBlog.fields.featuredImage?.fields?.file?.url ? `https:${currentBlog.fields.featuredImage.fields.file.url}` : "https://www.interiorsinmumbai.com/logo512.png",
-    "datePublished": currentBlog.sys.createdAt,
+    "datePublished": publicationDate,
     "dateModified": currentBlog.sys.updatedAt,
     "author": {
       "@type": "Organization",
@@ -306,8 +307,8 @@ const BlogDetails = () => {
                       <div className="dz-meta">
                         <ul>
                           <li className="post-date">
-                            <strong>{formatDate(currentBlog.sys.createdAt).day}</strong>
-                            <span>{formatDate(currentBlog.sys.createdAt).month}</span>
+                            <strong>{formatDate(publicationDate).day}</strong>
+                            <span>{formatDate(publicationDate).month}</span>
                           </li>
                           {currentBlog.fields.category && (
                             <li className="post-category">
@@ -490,7 +491,7 @@ const BlogDetails = () => {
                                   <div className="dz-meta">
                                     <ul>
                                       <li className="post-date">
-                                        {formatRecentPostDate(post.sys.createdAt)}
+                                        {formatRecentPostDate(post.fields.date || post.sys.createdAt)}
                                       </li>
                                     </ul>
                                   </div>
