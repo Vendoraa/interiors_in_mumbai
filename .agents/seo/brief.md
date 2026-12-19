@@ -13,6 +13,13 @@
 
 `opencode.json` includes the NotFair OAuth MCP. OpenCode OAuth sign-in succeeded, and project-run validation verified GA4 and Search Console reporting for the supplied properties. The user-confirmed GBP resource name matches the connected `Interiors In Mumbai` location; profile and review reads work. Contentful is not authenticated because its management token is not configured. The user-referenced `.claude/skills/shrishti-interiors-master/SKILL.md` path does not exist; `seo-blog-writer-claude/SKILL.md` is Knox Hub-specific and must not be used as Shrishti brand guidance. Use the project-specific `.opencode/skills/contentful-blog/SKILL.md`.
 
+The upstream `claude-blog` v2.4.1 release was reviewed at pinned commit
+`c513e548d083446c50807536ca6bdf907c127ce1`. Its full plugin was not installed:
+it requires Claude Code, which is not present in this environment, and targets
+Claude-specific user folders. Compatible research/review guidance was adapted
+into `.opencode/skills/contentful-blog/SKILL.md`; no upstream code or dependencies
+were added. The live Contentful content type and required fields remain unverified.
+
 | Source | Status | Needed for |
 |---|---|---|
 | GA4 | Read-only project OAuth verified for property `515549354`; measurement ID `G-CW4NTXNVXX` | Organic landing page, sessions, and lead/contact-event reporting |

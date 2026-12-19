@@ -3,11 +3,9 @@ name: contentful-blog
 version: 1.0.0
 description: |
   Turn verified research and approved business context into useful, original blog drafts for Contentful.
-  Takes any input (URL, article text, notes, video transcript, competitor post,
-  topic idea) and develops it into original content, then fills in
-  all fields for the Contentful Blog Post content type: title, description (excerpt),
-  date, featured image alt text, and full article content formatted for Contentful's
-  Rich Text editor. This project authorizes autonomous publication after quality checks pass.
+  Takes a topic, source material, or notes and develops them into a reviewed draft.
+  Verify the live Contentful content type and required fields before mapping or
+  publishing an entry. This project authorizes publication after quality checks pass.
   Use when asked to "write a post", "rewrite this", "create blog post", or any content creation task.
 allowed-tools:
   - Bash
@@ -21,14 +19,32 @@ allowed-tools:
 
 # /contentful-blog — Contentful Post Draft
 
-Uses verified research and approved business facts to produce a complete Contentful
-blog entry. This project authorizes autonomous publishing after quality checks pass.
+Uses verified research and approved business facts to produce a blog draft. Publish
+only after the live Contentful model, exact target, and required fields are verified.
+
+This workflow adapts selected research and review practices from
+[`claude-blog` v2.4.1](https://github.com/AgriciDaniel/claude-blog/tree/c513e548d083446c50807536ca6bdf907c127ce1),
+pinned to commit `c513e548d083446c50807536ca6bdf907c127ce1`. The upstream Claude
+Code plugin is not installed: this project runs OpenCode, and its commands and
+agents are Claude Code-specific.
 
 **The user provides a topic, source material, or notes. Return a factual, original draft.**
 
 ---
 
 ## STEP 1: Understand the Input
+
+Before drafting:
+- Read `.agents/seo/brief.md`, `.agents/seo/keyword-map.csv`, and the latest
+  relevant report. Check the existing blog inventory when Contentful read access
+  is available so the topic does not duplicate a published article.
+- Match the topic to a supported reader need, search intent, business service,
+  and confirmed service area. Do not create a post merely to meet a publishing
+  cadence.
+- Verify the live `blogPost` content type and its required fields before
+  promising a Contentful-ready entry. Front-end field references are not proof
+  of the Contentful schema. If the schema cannot be read, create a local draft
+  and label the Contentful mapping unverified.
 
 The user will send one or more of:
 - A URL to rewrite/research
@@ -40,6 +56,9 @@ The user will send one or more of:
 
 If a URL is provided, use it as research and verify material claims with primary or authoritative sources.
 If it's a topic idea, research 2-3 authoritative sources first. Do not copy or closely paraphrase a source article.
+Record each source's title, publisher, URL, publication/update date when available,
+and which claims it supports. Prefer primary or authoritative sources; disclose
+when a claim cannot be verified.
 
 Write a brief analysis (2-3 sentences):
 ```
@@ -72,26 +91,22 @@ Angle: [useful, supportable perspective]
 - **Specifics only when sourced.** Identify the source and date for prices, counts, project outcomes, or other factual claims; otherwise omit them or request confirmation.
 
 ### Structure
-Every post follows this flow:
-1. **Hook** — counterintuitive claim, shocking stat, or relatable pain. No warm-up.
-2. **Promise** — one sentence: what the reader walks away with
-3. **Body** — 3-7 H2 sections, each with a point + actionable content
-4. **Closing** — what to do next. Strong opinion or concrete first step.
-
-### Length by category:
-- **Article:** 800-1200 words
-- **Guide:** 1500-2500 words (step-by-step, numbered lists, real examples)
-- **Template:** 600-900 words (what it does + exactly how to use it)
+Choose structure and length to satisfy the reader's intent. Lead with the answer
+or a useful hook, organize the body into sections that clarify the task, and end
+with a relevant next step. Do not force a fixed number of headings, word count,
+FAQ, statistic, or visual.
 
 ---
 
-## STEP 3: Output — All Fields for Contentful Blog Post
+## STEP 3: Output — Contentful Blog Draft
 
-Output in this exact format, ready to copy-paste into Contentful:
+Use exact Contentful field names and types only after completing the Contentful
+Schema Gate. Otherwise label this a local draft, mark the field mapping
+**not CMS-validated**, and present these as provisional content values:
 
 ---
 
-## CONTENTFUL FIELDS
+## PROVISIONAL DRAFT FIELDS
 
 ### `title` (Text)
 ```
@@ -103,12 +118,12 @@ Output in this exact format, ready to copy-paste into Contentful:
 [2-3 sentences. What the post is about + what the reader gets. 120-160 chars.]
 ```
 
-### `date` (Date)
+### Publication date (candidate field; include only if the schema supports it)
 ```
 [Today's date in YYYY-MM-DD format, or the date the user specifies.]
 ```
 
-### `featuredImage` (Asset)
+### Featured image (candidate field; include only if the schema supports it)
 ```
 UPLOAD: [Describe what kind of featured image to upload]
 ALT TEXT: [Descriptive alt text for the image. Include primary keyword naturally.]
@@ -117,7 +132,7 @@ ALT TEXT: [Descriptive alt text for the image. Include primary keyword naturally
 ---
 
 ## SEO RECOMMENDATIONS
-_(Contentful doesn't have built-in SEO fields — use these for your SEO plugin or meta tags)_
+_(These are suggestions, not confirmed Contentful fields. Map them only if the live schema supports them.)_
 
 ### SEO Title (max 60 chars)
 ```
@@ -177,11 +192,11 @@ _(Add Q4, Q5 if the topic warrants it — max 5 FAQs)_
 
 ---
 
-## `description_rich_text` (Rich Text — Full Article Content)
+## Full article body (candidate field and format; verify the live schema)
 
-Contentful Rich Text supports: headings (H1-H6), bold, italic, underline, code, superscript, subscript, strikethrough, ordered/unordered lists, horizontal rules, blockquotes, tables, hyperlinks (URL, entry, asset), embedded assets (inline/block), embedded entries (inline/block).
+If the live body field is verified as Contentful Rich Text, it can represent headings, marks, lists, tables, links, and embedded assets or entries. Confirm the field's type and use the project's supported conversion path; Markdown is not itself a Contentful Rich Text document.
 
-Paste the content below using this Markdown-like format — it maps directly to Contentful Rich Text nodes:
+Prepare the body in this readable draft format, then convert it only after the field type and conversion method are confirmed:
 
 ```
 [Full article content.
@@ -198,7 +213,7 @@ Rules:
 - End with a "Next Steps" or "What to Do Now" section
 - Last paragraph: point to related content or a concrete action naturally
 
-When pasting into Contentful Rich Text editor:
+When converting to a verified Contentful Rich Text field:
 - Headings map to Heading nodes
 - **bold** maps to Bold marks
 - *italic* maps to Italic marks
@@ -229,6 +244,30 @@ Before presenting output, verify:
 - [ ] Content is original and not written to evade AI detectors
 - [ ] Content is useful, clear, and consistent with the brand
 - [ ] Date is set correctly
+- [ ] Topic is not duplicative of an existing post or mapped URL
+- [ ] Important factual claims can be traced to a source or approved business fact
+- [ ] A second-pass review checked evidence, intent fit, originality, and unsupported claims
+
+Run a distinct reviewer pass after drafting. Report blockers and revise them
+before delivery. Do not invent a numeric score or call the review independent
+unless a separate reviewer agent actually performed it. If no separate reviewer
+is available, perform a second-pass review yourself and describe it accurately.
+An unresolved factual, duplication, or brand-claim blocker means the draft is
+not ready to publish.
+
+## Contentful Schema Gate
+
+The site code queries the `blogPost` content type and contains fallbacks for
+fields such as `title`, `excerpt`/`description`, body content, `featuredImage`,
+and optional `slug`, `keywords`, `category`, or `tags`. These are front-end
+references, not a verified list of Contentful fields or required types. Do not
+assume the CMS schema from the code or from this template.
+
+When Contentful read access is available, inspect the live content type and
+required fields, then map the draft to those exact fields and field types. If
+the model or token is unavailable, provide a Markdown draft with provisional
+title, excerpt, body, SEO suggestions, and source list, clearly marked
+**not CMS-validated**. Do not create or publish an entry with guessed fields.
 
 ---
 
