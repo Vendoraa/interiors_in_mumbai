@@ -3,6 +3,7 @@ import { IMAGES } from '../constants/theme';
 import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import { Modal } from 'react-bootstrap';
+import SEO from '../components/SEO';
 
 
 const ComingSoon = () => {
@@ -56,6 +57,7 @@ const ComingSoon = () => {
 
   return (
     <>
+      <SEO title="Coming soon" description="This page is coming soon." noindex />
 
       <div className="page-wraper bg-white">
         <div className="dz-coming-soon style-4">

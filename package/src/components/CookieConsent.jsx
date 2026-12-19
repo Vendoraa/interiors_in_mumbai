@@ -5,6 +5,10 @@ import * as CookieConsent from 'vanilla-cookieconsent';
 
 const CookieConsentBanner = () => {
     useEffect(() => {
+        const notifyTrackingConsentChange = () => {
+            window.dispatchEvent(new Event('tracking-consent-change'));
+        };
+
         CookieConsent.run({
             cookie: {
                 name: 'cc_cookie',
@@ -126,37 +130,12 @@ const CookieConsentBanner = () => {
                 }
             },
 
-            onConsent: ({ cookie }) => {
-                console.log('Cookie consent given:', cookie);
-
-                // Load analytics if consented
-                if (cookie.categories.includes('analytics')) {
-                    console.log('Analytics cookies accepted');
-                    // Google Analytics will load automatically from GoogleAnalytics component
-                }
-
-                // Load marketing if consented
-                if (cookie.categories.includes('marketing')) {
-                    console.log('Marketing cookies accepted');
-                    // Meta Pixel will load automatically from MetaPixel component
-                }
+            onConsent: () => {
+                notifyTrackingConsentChange();
             },
 
-            onChange: ({ cookie, changedCategories }) => {
-                console.log('Cookie preferences changed:', changedCategories);
-
-                // Handle preference changes
-                if (changedCategories.includes('analytics')) {
-                    if (!cookie.categories.includes('analytics')) {
-                        console.log('Analytics cookies rejected - page reload recommended');
-                    }
-                }
-
-                if (changedCategories.includes('marketing')) {
-                    if (!cookie.categories.includes('marketing')) {
-                        console.log('Marketing cookies rejected - page reload recommended');
-                    }
-                }
+            onChange: () => {
+                notifyTrackingConsentChange();
             }
         });
     }, []);

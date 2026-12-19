@@ -50,7 +50,7 @@ const Footer2 = () => {
 										<div className="widget widget_about">
 											<h4 className="footer-title">About Us</h4>
 											<p>Interior design and turnkey contracting in Mumbai since 2009. We handle full home interiors, modular kitchens, custom furniture, painting and civil work, with a fixed quote and a written warranty. Our office and workshop are in Mira Road East.</p>
-											<h6 style={{ color: 'white' }}>Tel: +91 998 724 1424 </h6>
+											<h6 style={{ color: 'white' }}>Tel: <a href="tel:+919987241424" style={{ color: 'inherit' }}>+91 998 724 1424</a></h6>
 											<h6 style={{ color: 'white' }}>Email: hello@interiorsinmumbai.com </h6>
 											<ul className="social-list style-1">
 												<li><Link to={process.env.REACT_APP_FACEBOOK_URL || "https://www.facebook.com/interiorsinmumbai"} target="_blank" aria-label="Facebook"><i className="fab fa-facebook-f"></i></Link></li>

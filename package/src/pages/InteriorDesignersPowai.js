@@ -192,7 +192,7 @@ const InteriorDesignersPowai = () => {
                                             <h4 className="widget-title">Contact Us</h4>
                                             <ul>
                                                 <li><i className="ti-location-pin"></i> Powai, Hiranandani, Chandivali, Vikhroli</li>
-                                                <li><i className="ti-mobile"></i>+91 998 724 1424</li>
+                                                <li><i className="ti-mobile"></i><a href="tel:+919987241424">+91 998 724 1424</a></li>
                                                 <li><i className="ti-email"></i>hello@interiorsinmumbai.com</li>
                                             </ul>
                                         </div>

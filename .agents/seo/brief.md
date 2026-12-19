@@ -1,0 +1,57 @@
+# SEO operator brief — Shrishti Interiors
+
+## Project facts observed in the repository
+
+- **Owner-confirmed canonical domain:** `https://www.interiorsinmumbai.com/` (also used in site metadata, robots file, sitemap generator, and sitemap).
+- **Known mismatch:** a generated blog-pipeline artifact uses `shrishtiinteriors.com`. Do not reuse those URLs; review any generated links before publication.
+- **Local landing-page routes present:** Mira Road, Andheri, Bandra, Powai, and Thane. Treat these as website routes, not independent storefronts unless the owner verifies that.
+- **Publishing system:** Contentful-backed React site.
+- **Owner-confirmed service areas:** Andheri East; Dahisar East; Borivali East; Mira Road East; Nalasopara East; Bhayandar East; Kandivali/Kandivali East. These are service areas, not confirmed staffed offices.
+- **Owner-selected conversion goal:** all lead actions (contact forms, phone calls, and WhatsApp enquiries). Confirm that GA4 events correctly represent each action before reporting counts.
+
+## Access status
+
+`opencode.json` includes the NotFair OAuth MCP. OpenCode OAuth sign-in succeeded, and project-run validation verified GA4 and Search Console reporting for the supplied properties. The user-confirmed GBP resource name matches the connected `Interiors In Mumbai` location; profile and review reads work. Contentful is not authenticated because its management token is not configured. The user-referenced `.claude/skills/shrishti-interiors-master/SKILL.md` path does not exist; `seo-blog-writer-claude/SKILL.md` is Knox Hub-specific and must not be used as Shrishti brand guidance. Use the project-specific `.opencode/skills/contentful-blog/SKILL.md`.
+
+| Source | Status | Needed for |
+|---|---|---|
+| GA4 | Read-only project OAuth verified for property `515549354`; measurement ID `G-CW4NTXNVXX` | Organic landing page, sessions, and lead/contact-event reporting |
+| Google Search Console | Read-only project OAuth verified for `sc-domain:interiorsinmumbai.com` | Query, page, click, impression, and indexing analysis |
+| Google Business Profile | Owner-confirmed listing `Interiors In Mumbai`; NotFair verified `accounts/116151150811682543068/locations/14540428750519926306`, matching the supplied share URL `https://share.google/3NbgSetH3UlINNv0q`. Location/review reads work. Profile updates, posts, and review replies are exposed, but the connector requires explicit confirmation for each exact write. | Target mapping is resolved. Reporting and draft preparation can be automated; unattended external writes are not supported by the current confirmation gate |
+| Keyword data provider | Not verified | Search demand/competition estimates; use dated sourced data only |
+| Contentful | Space `as5c0n8s85du` / environment `master` are configured; `CONTENTFUL_MANAGEMENT_ACCESS_TOKEN` is not set, and the Contentful model has not been queried. The existing project skill documents a `Blog Post` workflow, but its Contentful model ID/required fields are unverified | Discover the Blog Post content type after authentication, then validate field mapping and publication capability |
+| Netlify | Dashboard verified project `incredible-meringue-6506cd` (site ID `f8bd3642-ab35-49f3-a59a-c4eec9c6bbcf`) linked to `Vendoraa/interiors_in_mumbai`; production branch is `master`; Deploy Previews are configured for pull requests; only production-branch changes deploy to production. Project uses `netlify.toml` with base `package`; CLI and `NETLIFY_AUTH_TOKEN` are not configured. A prior preview from an older commit failed on an invalid submodule entry; current feature branch tip has no submodule gitlink | Existing PR-preview configuration matches the chosen rollout. Confirm a fresh preview after history cleanup; do not unlock or change deploy methods without need |
+| GitHub | Repository `git@github.com:Vendoraa/interiors_in_mumbai.git`; branches include `master`, `main`, `deploy-build`, and `dependency_fix`. GitHub CLI is installed and authenticated in the OS keyring; no open PRs target `master`, no Actions workflows exist, and `master` is unprotected | Rewrote affected `master` and `deploy-build` history; no tags referenced the backup file. Closed merged PR refs 15–17 still point to pre-rewrite commits, and clones or cached commit views may retain old objects. Do not push old refs. Follow up on GitHub-managed refs/caches; Support may limit assistance because the credential was rotated |
+| Keyword research | Owner selected Search Console plus public search only; no paid volume provider | Use GSC queries and dated public SERP observations. Do not invent search-volume or difficulty estimates |
+| Competitor candidates | Owner supplied `livspace.com`, `dlifeinteriors.com/mumbai`, `thedesigninteriors.com`, and `bhartikinteriors.com` | Verify each candidate's Mumbai service relevance before comparing; discovered SERP competitors remain candidates until validated |
+
+Never put tokens or credentials in this file. Use read-only scopes for analytics and search reporting where available.
+
+The local site source now loads Google Analytics only after analytics consent and emits `contact_click` (phone/WhatsApp) and `generate_lead` (successful contact form) without sending contact/form details. This implementation has not been deployed or verified in live GA4. No GA4 key-event write capability surfaced through the connected reporting tools.
+
+## Owner confirmations
+
+- [x] Confirm canonical domain: `https://www.interiorsinmumbai.com/`.
+- [x] Confirm public business/brand name as shown to customers: `Interiors In Mumbai`.
+- [x] Provide GA4 property ID and Search Console domain property; read-only reporting access verified.
+- [x] Provide and map the Google Business Profile share URL to `accounts/116151150811682543068/locations/14540428750519926306`; owner authorized profile-detail updates, posts, and review responses, subject to the connector's per-change confirmation requirement.
+- [x] Select keyword research source: Search Console plus public search only; no fabricated volume estimates.
+- [x] Provide competitor candidates: `livspace.com`, `dlifeinteriors.com/mumbai`, `thedesigninteriors.com`, and `bhartikinteriors.com`; validate local relevance before use.
+- [x] Provide GitHub repository `Vendoraa/interiors_in_mumbai` and Netlify project `incredible-meringue-6506cd`; `master` remains the intended production branch.
+- [x] Owner confirmed the credential from `package/.env.backup` has been rotated. Rewrote affected `master` and `deploy-build` history; no tags referenced the file. GitHub-managed PR refs 15–17 still point to old commits, so do not claim a complete purge or push old refs.
+- [x] Provide service areas. Staffed office locations remain unconfirmed; do not infer them from this list.
+- [x] Confirm daily SEO workflow at 9:00 AM Asia/Kolkata; weekly competitor/performance analysis on Mondays; monthly keyword/content review on the first Monday.
+- [x] Select Windows Task Scheduler. The daily task is registered for 09:00 Asia/Kolkata and runs only while this Windows user is logged in; NotFair OAuth and a read-only GA4/GSC report run are validated.
+- [x] Approve evidence-backed local SEO/code fixes on clean target files, with relevant tests/builds; site publication is handled through the separate preview-first rollout authorization below.
+- [x] Authorize autonomous public publishing without per-change approval: create a feature branch, verify the Netlify preview before merging to `master`, then verify the live site. Contentful blog publication and GBP changes are also authorized when their exact connectors and targets are verified; connector-mandated per-change confirmations must still be honored and never bypassed.
+- [x] Select `master` as the production branch and authorize a sanitized feature branch from `master` containing only reviewed workflow/docs, metadata fixes, and consent-gated GA4 tracking; do not carry the full `deploy-build` history or generated artifacts.
+- [x] Require a feature branch and a successful preview check before merging to `master`. The original local branch still has the old history; do not push it.
+
+## Operating defaults
+
+- Daily: site/lead-path health, newest stable GA4/GSC signals, queue updates, and local blog drafts only when a validated gap exists.
+- Weekly: query/page opportunities and a small set of competitor checks.
+- Monthly: deeper keyword research, competitor/content gaps, keyword-map updates, and content refresh/new-topic decisions.
+- The current scheduled runner generates reports and local drafts only; it does not create branches/PRs, verify Netlify previews, merge, or publish. Public publishing remains blocked until credentials, write permissions, and a tested deployment workflow are configured. Do not describe publishing as autonomous until that path is verified.
+- Publish only changes supported by verified facts and a successful quality check. Do not pause for per-change approval within the owner's authorization unless the connector itself requires an explicit confirmation; never bypass such a gate. If a connector is unavailable, the Netlify preview cannot be inspected, or the GBP location cannot be mapped unambiguously, stop that external action and record the precise blocker; do not guess or silently skip.
+- Reports should be saved to `.agents/seo/reports/daily/`; justified local blog drafts to `.agents/seo/drafts/`. The scheduled job may publish/deploy without per-change approval only after the verified connector, target, tests, and preview checks pass.

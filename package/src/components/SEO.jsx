@@ -1,7 +1,7 @@
 import React from 'react';
 import { Helmet } from 'react-helmet-async';
 
-const SEO = ({ title, description, keywords, image, canonical }) => {
+const SEO = ({ title, description, keywords, image, canonical, noindex = false }) => {
     const siteTitle = "Interiors in Mumbai";
     const defaultDescription = "Interior design and turnkey home renovation in Mumbai. 1,200+ homes completed since 2009. Free site visit, 3D designs and a fixed quote before work starts.";
     const defaultKeywords = "interior design mumbai, home interiors mumbai, home renovation mumbai, modular kitchen mumbai, interior designers mira road";
@@ -71,6 +71,7 @@ const SEO = ({ title, description, keywords, image, canonical }) => {
             <title>{metaTitle}</title>
             <meta name='description' content={metaDescription} />
             <meta name='keywords' content={metaKeywords} />
+            {noindex && <meta name="robots" content="noindex, nofollow" />}
 
             {/* Canonical URL */}
             <link rel="canonical" href={canonicalUrl} />

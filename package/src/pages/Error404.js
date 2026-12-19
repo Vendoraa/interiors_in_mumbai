@@ -2,11 +2,12 @@ import React from 'react'
 import { IMAGES } from '../constants/theme'
 import CommanBanner from '../elements/CommanBanner'
 import { Link } from 'react-router-dom'
+import SEO from '../components/SEO'
 
 const Error404 = () => {
     return (
         <>
-
+            <SEO title="404 page not found" description="The page you are looking for could not be found." noindex />
             <div className="page-content bg-white">
                 <CommanBanner mainTitle="Error 404" parentTitle="Home" pageName="Error 404" bgImage={IMAGES.bannerbg3} />
 
